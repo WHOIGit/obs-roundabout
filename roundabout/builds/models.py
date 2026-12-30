@@ -95,11 +95,11 @@ class Build(models.Model):
         ).prefetch_related("assembly_part__revisions")
         return [item for item in items if item.has_revision_mismatch()]
 
-    # IDs of every Build holding at least one item whose Revision is not
-    # allowed by its slot. One query for all Builds (used by the nav tree);
-    # same rule as Inventory.has_revision_mismatch.
+    # Inventory items in a Build whose Revision is not allowed by the slot they
+    # occupy, as a queryset. One query, no per-item lookups; same rule as
+    # Inventory.has_revision_mismatch. Optionally limited to one Build.
     @staticmethod
-    def ids_with_revision_mismatch():
+    def inventory_with_revision_mismatch(build_id=None):
         from django.db.models import Exists, OuterRef
         from roundabout.assemblies.models import AssemblyPart
         from roundabout.inventory.models import Inventory
@@ -107,12 +107,20 @@ class Build(models.Model):
         slot_revisions = AssemblyPart.revisions.through.objects
         restricted = slot_revisions.filter(assemblypart_id=OuterRef("assembly_part_id"))
         accepted = restricted.filter(revision_id=OuterRef("revision_id"))
-        return set(
-            Inventory.objects.filter(build__isnull=False, assembly_part__isnull=False)
-            .filter(Exists(restricted))
-            .exclude(Exists(accepted))
-            .values_list("build_id", flat=True)
-        )
+        items = Inventory.objects.filter(build__isnull=False, assembly_part__isnull=False)
+        if build_id is not None:
+            items = items.filter(build_id=build_id)
+        return items.filter(Exists(restricted)).exclude(Exists(accepted))
+
+    # IDs of every Build holding at least one mismatched item (nav tree pill).
+    @staticmethod
+    def ids_with_revision_mismatch():
+        return set(Build.inventory_with_revision_mismatch().values_list("build_id", flat=True))
+
+    # IDs of mismatched Inventory items (nav tree per-item marker).
+    @staticmethod
+    def inventory_ids_with_revision_mismatch(build_id=None):
+        return set(Build.inventory_with_revision_mismatch(build_id).values_list("id", flat=True))
 
     def get_actions(self):
         return self.actions.filter(object_type=Action.BUILD)

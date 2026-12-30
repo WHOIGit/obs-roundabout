@@ -66,7 +66,8 @@ def load_builds_navtree(request):
                                                                    'inventory_qs': build.inventory,
                                                                    'location_pk': build.location_id,
                                                                    'build_pk': build_pk, 
-                                                                   'reviewer_list': reviewer_list})
+                                                                   'reviewer_list': reviewer_list,
+                                                                   'revision_mismatch_item_ids': Build.inventory_ids_with_revision_mismatch(build_pk)})
 
 
 # Internal function to copy Inventory items for Build Snapshots

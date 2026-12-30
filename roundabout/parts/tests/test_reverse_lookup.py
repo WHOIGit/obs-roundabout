@@ -42,10 +42,10 @@ def setup(db):
 
     # ar1 pins Revision A; ar2 uses the Part with no pinned Revision
     AssemblyPart.objects.create(
-        assembly_revision=ar1, part=part, revision=rev_a, order="w"
-    )
+        assembly_revision=ar1, part=part, order="w"
+    ).revisions.add(rev_a)
     AssemblyPart.objects.create(
-        assembly_revision=ar2, part=part, revision=None, order="w"
+        assembly_revision=ar2, part=part, order="w"
     )
     return part, rev_a, rev_b, ar1, ar2
 
@@ -68,7 +68,7 @@ def test_part_reverse_lookup_is_distinct(setup):
     part, rev_a, rev_b, ar1, ar2 = setup
     # a second slot for the same Part in the same Assembly Revision
     AssemblyPart.objects.create(
-        assembly_revision=ar1, part=part, revision=rev_a, order="w2"
-    )
+        assembly_revision=ar1, part=part, order="w2"
+    ).revisions.add(rev_a)
 
     assert part.get_assembly_revisions_used_in().count() == 2

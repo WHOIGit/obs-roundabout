@@ -231,7 +231,7 @@ class AssemblyPartForm(forms.ModelForm):
             "note": "Design Notes",
         }
         help_texts = {
-            "revisions": "Select one or more Revisions. Leave empty to accept any Revision of the selected Part.",
+            "revisions": "Select one or more Revisions. Ctrl-click (Cmd-click on Mac) to select multiple. Leave empty to accept any Revision of the selected Part.",
         }
 
         widgets = {"assembly_revision": forms.HiddenInput()}
