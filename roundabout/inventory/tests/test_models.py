@@ -39,4 +39,4 @@ def test_get_absolute_url_method():
     """ Test get_absolute_url method """
     # create Part  model instance
     inventory = InventoryFactory(serial_number="1234-1234-1234-1234")
-    assert inventory.get_absolute_url() == f'/inventory/{inventory.id}/'
+    assert inventory.get_absolute_url() == f'/inventory/ajax/detail/{inventory.id}/'

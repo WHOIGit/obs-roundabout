@@ -91,6 +91,9 @@
                                ">
                                 {% if assembly_part.part.friendly_name %} {{ assembly_part.part.friendly_name}} {% else %} {{ assembly_part.part.name }} {% endif %}
                                 - {{ i.serial_number }}
+                                {% if i.id in revision_mismatch_item_ids %}
+                                    <span class="badge badge-pill badge-warning" title="This item's Revision is not allowed for its slot in this build.">Revision mismatch</span>
+                                {% endif %}
                                 {% if i.id in reviewer_list %}
                                     <span id="review-badge-{{i.id}}" class="badge badge-pill badge-secondary">Review Requested</span>
                                 {% else %}

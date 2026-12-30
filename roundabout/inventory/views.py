@@ -111,6 +111,7 @@ def load_inventory_navtree(request):
                 "reviewer_list": ccc_review_id_list,
                 "comment_list": comment_list,
                 "part_types": part_types,
+                "revision_mismatch_build_ids": Build.ids_with_revision_mismatch(),
             },
         )
     else:
@@ -132,6 +133,7 @@ def load_inventory_navtree(request):
                 "reviewer_list": ccc_review_id_list,
                 "comment_list": comment_list,
                 "part_types": part_types,
+                "revision_mismatch_item_ids": Build.inventory_ids_with_revision_mismatch(build_pk),
             },
         )
 

@@ -52,4 +52,4 @@ def test_get_absolute_url_method():
     """ Test get_absolute_url method """
     # create Part  model instance
     part = PartFactory(name="Test Part")
-    assert part.get_absolute_url() == f'/parts/{part.id}/'
+    assert part.get_absolute_url() == f'/parts/ajax/detail/{part.id}/'
