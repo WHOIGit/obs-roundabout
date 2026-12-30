@@ -221,6 +221,22 @@ def test_navtree_item_ids_match_per_item_check(slot_setup):
     assert Build.inventory_ids_with_revision_mismatch(build.id + 1000) == set()
 
 
+def test_blank_revision_item_only_offered_to_unrestricted_slot(slot_setup):
+    restricted = AssemblyPart.objects.create(
+        assembly_revision=slot_setup["assembly_revision"],
+        part=slot_setup["part"],
+        order="restricted",
+    )
+    restricted.revisions.set([slot_setup["rev_a"], slot_setup["rev_b"]])
+    unrestricted = AssemblyPart.objects.create(
+        assembly_revision=slot_setup["assembly_revision"],
+        part=slot_setup["part"],
+        order="unrestricted",
+    )
+    assert "ITEM-NONE" not in _available_items(restricted, slot_setup)
+    assert "ITEM-NONE" in _available_items(unrestricted, slot_setup)
+
+
 def _navtree_links(user, **params):
     """Render the Inventory nav tree and return its <a> elements as strings."""
     url = reverse("inventory:ajax_load_inventory_navtree")
